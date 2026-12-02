@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from pathlib import Path
+import shutil
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
@@ -23,7 +24,7 @@ async def setup_knob(hass: HomeAssistant, fake_knob, pages=PAGES) -> MockConfigE
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id="a1b2c3",
-        data={"host": "127.0.0.1", "port": fake_knob.port, "knob_id": "a1b2c3", "key": fake_knob.key, "fw": "1.0.0"},
+        data={"host": "127.0.0.1", "port": fake_knob.port, "knob_id": "a1b2c3", "key": fake_knob.key, "fw": "0.1.0"},
         options={"pages": pages},
     )
     entry.add_to_hass(hass)
@@ -140,18 +141,20 @@ async def test_reconnect_and_options_reload(hass: HomeAssistant, fake_knob) -> N
     assert msg["pages"][0]["subtitle"] == "Entity not found"
 
 
-async def test_firmware_update(hass: HomeAssistant, fake_knob, hass_client_no_auth, tmp_path: Path) -> None:
+async def test_firmware_update(hass: HomeAssistant, fake_knob, hass_client_no_auth, tmp_path: Path, request) -> None:
     fw_dir = Path(hass.config.path("smartknob_firmware"))
     fw_dir.mkdir(parents=True, exist_ok=True)
-    (fw_dir / "smartknob-view-1.1.0.bin").write_bytes(b"\xe9" + b"x" * 1000)
+    fw_file = fw_dir / "smartknob-view-0.1.1.bin"
+    fw_file.write_bytes(b"\xe9" + b"x" * 1000)
+    request.addfinalizer(lambda: shutil.rmtree(fw_dir, ignore_errors=True))
     await hass.config.async_update(internal_url="http://192.168.1.10:8123")
 
     await setup_knob(hass, fake_knob)
     update_id = eid(hass, "update", "firmware")
     state = hass.states.get(update_id)
     assert state.state == "on"
-    assert state.attributes["installed_version"] == "1.0.0"
-    assert state.attributes["latest_version"] == "1.1.0"
+    assert state.attributes["installed_version"] == "0.1.0"
+    assert state.attributes["latest_version"] == "0.1.1"
 
     await hass.services.async_call("update", "install", {"entity_id": update_id}, blocking=True)
     msg = await fake_knob.wait_for("ota")

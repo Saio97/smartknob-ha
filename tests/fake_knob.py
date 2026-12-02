@@ -10,7 +10,7 @@ from aiohttp import web
 
 
 class FakeKnob:
-    def __init__(self, knob_id: str = "a1b2c3", fw: str = "1.0.0") -> None:
+    def __init__(self, knob_id: str = "a1b2c3", fw: str = "0.1.0") -> None:
         self.knob_id = knob_id
         self.fw = fw
         self.key: str | None = None

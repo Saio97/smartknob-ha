@@ -21,7 +21,7 @@
 #endif
 
 #ifndef SK_FW_VERSION
-    #define SK_FW_VERSION "1.0.0"
+    #define SK_FW_VERSION "0.1.0"
 #endif
 #define SK_PROTO_VERSION 1
 

@@ -1,0 +1,31 @@
+name: Release
+
+# Creates a GitHub release (tag v<version>) whenever the integration version in manifest.json changes.
+# HACS shows an update in Home Assistant for every new release.
+on:
+  push:
+    branches: [main]
+    paths: [custom_components/smartknob/manifest.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: echo "version=$(jq -r .version custom_components/smartknob/manifest.json)" >> "$GITHUB_OUTPUT"
+      - name: Create release if the tag is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists"
+            exit 0
+          fi
+          gh release create "v$VERSION" --title "v$VERSION" --generate-notes --target "$GITHUB_SHA"

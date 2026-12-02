@@ -50,7 +50,7 @@ async def test_zeroconf(hass: HomeAssistant, fake_knob) -> None:
         name="smartknob-a1b2c3._smartknob._tcp.local.",
         port=fake_knob.port,
         type="_smartknob._tcp.local.",
-        properties={"id": "a1b2c3", "fw": "1.0.0"},
+        properties={"id": "a1b2c3", "fw": "0.1.0"},
     )
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_ZEROCONF}, data=info)
     assert result["step_id"] == "confirm"

@@ -36,6 +36,9 @@ GitHub), categoria **Integrazione** → scarica **SmartKnob** → riavvia Home A
 **A mano**: copia la cartella `custom_components/smartknob` dentro la cartella `config/custom_components/`
 di Home Assistant e riavvia.
 
+Gli aggiornamenti dell'integrazione compaiono da soli in **Impostazioni → Aggiornamenti**, come per le altre
+integrazioni HACS: ogni nuova versione (0.1.0, 0.2.0, ...) è una release GitHub.
+
 Dopo il riavvio, in **Impostazioni → Dispositivi e servizi** compare "Rilevato: SmartKnob xxxxxx".
 Premi **Aggiungi**: il display della manopola mostra un codice di 6 cifre, inseriscilo in HA e hai finito.
 Se non viene trovata da sola: **Aggiungi integrazione → SmartKnob** e inserisci l'indirizzo IP (lo trovi nel
@@ -105,8 +108,8 @@ actions:
 
 ## 5. Aggiornare il firmware da Home Assistant
 
-1. In `platformio.ini`, ambiente `view_ha`, aumenta `SK_FW_VERSION` (es. `1.0.1`) e compila:
-   `pio run -e view_ha`. Il file pronto finisce in `dist/smartknob-view-1.0.1.bin`.
+1. In `platformio.ini`, ambiente `view_ha`, aumenta `SK_FW_VERSION` (es. `0.1.1`) e compila:
+   `pio run -e view_ha`. Il file pronto finisce in `dist/smartknob-view-0.1.1.bin`.
 2. Copia il file nella cartella `smartknob_firmware` della configurazione di Home Assistant
    (`/config/smartknob_firmware/`, creala se non esiste; va bene l'add-on Samba o File editor).
 3. Entro un'ora (o subito, ricaricando l'integrazione) HA mostra l'aggiornamento: premi **Installa**.

@@ -11,7 +11,7 @@ render a page and how the haptics feel, so rotation stays instant even without a
 
 | Direction | Message | Notes |
 |---|---|---|
-| knob → HA | `{"type":"hello","id":"a1b2c3","fw":"1.0.0","model":"view","proto":1,"paired":true}` | sent on connect |
+| knob → HA | `{"type":"hello","id":"a1b2c3","fw":"0.1.0","model":"view","proto":1,"paired":true}` | sent on connect |
 | HA → knob | `{"type":"auth","key":"<hex>"}` | key received at pairing |
 | knob → HA | `{"type":"auth_ok"}` / `{"type":"auth_failed"}` | |
 | HA → knob | `{"type":"pair_start"}` | knob shows a 6 digit PIN on the display |
