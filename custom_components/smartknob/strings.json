@@ -1,0 +1,154 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add a SmartKnob",
+        "description": "Enter the address of the knob. Knobs on the same network are usually found automatically.",
+        "data": {
+          "host": "Host or IP address",
+          "port": "Port"
+        }
+      },
+      "confirm": {
+        "title": "SmartKnob found",
+        "description": "Add SmartKnob {id} ({host})? Its display will show a pairing code."
+      },
+      "pair": {
+        "title": "Pair the SmartKnob",
+        "description": "Enter the 6 digit code shown on the display of SmartKnob {id}.",
+        "data": {
+          "pin": "Code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Pair the SmartKnob again",
+        "description": "SmartKnob {id} no longer accepts Home Assistant (it was reset). Continue to show a new code on its display."
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the knob",
+      "invalid_pin": "Wrong code. A new one is now shown on the display."
+    },
+    "abort": {
+      "already_configured": "This SmartKnob is already configured",
+      "cannot_connect": "Cannot connect to the knob",
+      "not_smartknob": "Not a SmartKnob",
+      "reauth_successful": "Paired again"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SmartKnob pages",
+        "description": "Current pages:\n{pages}\n\nLong press the knob to switch page. Remember to save.",
+        "menu_options": {
+          "add_page": "Add a page",
+          "edit_page": "Edit a page",
+          "move_page": "Change page order",
+          "remove_page": "Remove pages",
+          "save": "Save and send to the knob"
+        }
+      },
+      "add_page": {
+        "title": "New page",
+        "data": {
+          "type": "What should the knob control?"
+        }
+      },
+      "edit_page": {
+        "title": "Edit page",
+        "data": {
+          "page": "Page"
+        }
+      },
+      "page_details": {
+        "title": "Page settings",
+        "description": "Only letters without accents are shown on the display.",
+        "data": {
+          "entity_id": "Entity",
+          "entities": "Scenes / scripts (up to 8)",
+          "name": "Name on the display (default: entity name)",
+          "step": "Step (empty = automatic)",
+          "color": "LED color"
+        }
+      },
+      "move_page": {
+        "title": "Change order",
+        "data": {
+          "page": "Page",
+          "position": "New position"
+        }
+      },
+      "remove_page": {
+        "title": "Remove pages",
+        "data": {
+          "page": "Pages to remove"
+        }
+      }
+    },
+    "error": {
+      "no_entities": "Select at least one scene or script"
+    }
+  },
+  "selector": {
+    "page_type": {
+      "options": {
+        "light": "Light: brightness, press = on/off",
+        "switch": "Switch: on/off with a strong click",
+        "media_volume": "Volume: media player volume, press = play/pause",
+        "climate": "Thermostat: target temperature, press = on/off",
+        "cover": "Blinds: position, press = stop/open/close",
+        "fan": "Fan: speed, press = on/off",
+        "number": "Number: any input_number / number",
+        "scenes": "Scenes: turn to choose, press to run"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "page": {
+        "name": "Page"
+      }
+    },
+    "number": {
+      "led_brightness": {
+        "name": "LED brightness"
+      },
+      "display_brightness": {
+        "name": "Display brightness"
+      },
+      "detent_scale": {
+        "name": "Click strength"
+      }
+    },
+    "switch": {
+      "auto_brightness": {
+        "name": "Automatic brightness"
+      }
+    },
+    "event": {
+      "action": {
+        "name": "Action",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "press": "Press",
+              "page_changed": "Page changed"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "wifi_signal": {
+        "name": "Wi-Fi signal"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
+  }
+}

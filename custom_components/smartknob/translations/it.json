@@ -1,0 +1,154 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Aggiungi una SmartKnob",
+        "description": "Inserisci l'indirizzo della manopola. Di solito le manopole nella stessa rete vengono trovate da sole.",
+        "data": {
+          "host": "Host o indirizzo IP",
+          "port": "Porta"
+        }
+      },
+      "confirm": {
+        "title": "SmartKnob trovata",
+        "description": "Vuoi aggiungere la SmartKnob {id} ({host})? Sul suo display comparirà un codice di abbinamento."
+      },
+      "pair": {
+        "title": "Abbina la SmartKnob",
+        "description": "Inserisci il codice di 6 cifre mostrato sul display della SmartKnob {id}.",
+        "data": {
+          "pin": "Codice"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Abbina di nuovo la SmartKnob",
+        "description": "La SmartKnob {id} non accetta più Home Assistant (è stata azzerata). Continua per mostrare un nuovo codice sul display."
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossibile collegarsi alla manopola",
+      "invalid_pin": "Codice errato. Ora sul display ne compare uno nuovo."
+    },
+    "abort": {
+      "already_configured": "Questa SmartKnob è già configurata",
+      "cannot_connect": "Impossibile collegarsi alla manopola",
+      "not_smartknob": "Non è una SmartKnob",
+      "reauth_successful": "Abbinata di nuovo"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pagine della SmartKnob",
+        "description": "Pagine attuali:\n{pages}\n\nSulla manopola tieni premuto per cambiare pagina. Ricordati di salvare.",
+        "menu_options": {
+          "add_page": "Aggiungi una pagina",
+          "edit_page": "Modifica una pagina",
+          "move_page": "Cambia l'ordine",
+          "remove_page": "Rimuovi pagine",
+          "save": "Salva e invia alla manopola"
+        }
+      },
+      "add_page": {
+        "title": "Nuova pagina",
+        "data": {
+          "type": "Cosa deve controllare la manopola?"
+        }
+      },
+      "edit_page": {
+        "title": "Modifica pagina",
+        "data": {
+          "page": "Pagina"
+        }
+      },
+      "page_details": {
+        "title": "Impostazioni pagina",
+        "description": "Sul display compaiono solo lettere senza accenti.",
+        "data": {
+          "entity_id": "Entità",
+          "entities": "Scene / script (massimo 8)",
+          "name": "Nome sul display (vuoto = nome dell'entità)",
+          "step": "Passo (vuoto = automatico)",
+          "color": "Colore dei LED"
+        }
+      },
+      "move_page": {
+        "title": "Cambia l'ordine",
+        "data": {
+          "page": "Pagina",
+          "position": "Nuova posizione"
+        }
+      },
+      "remove_page": {
+        "title": "Rimuovi pagine",
+        "data": {
+          "page": "Pagine da rimuovere"
+        }
+      }
+    },
+    "error": {
+      "no_entities": "Scegli almeno una scena o uno script"
+    }
+  },
+  "selector": {
+    "page_type": {
+      "options": {
+        "light": "Luce: luminosità, premi = accendi/spegni",
+        "switch": "Interruttore: on/off con scatto deciso",
+        "media_volume": "Volume: volume di un media player, premi = play/pausa",
+        "climate": "Termostato: temperatura, premi = acceso/spento",
+        "cover": "Tapparelle: posizione, premi = stop/apri/chiudi",
+        "fan": "Ventilatore: velocità, premi = accendi/spegni",
+        "number": "Numero: qualsiasi input_number / number",
+        "scenes": "Scene: ruota per scegliere, premi per attivare"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "page": {
+        "name": "Pagina"
+      }
+    },
+    "number": {
+      "led_brightness": {
+        "name": "Luminosità LED"
+      },
+      "display_brightness": {
+        "name": "Luminosità display"
+      },
+      "detent_scale": {
+        "name": "Forza degli scatti"
+      }
+    },
+    "switch": {
+      "auto_brightness": {
+        "name": "Luminosità automatica"
+      }
+    },
+    "event": {
+      "action": {
+        "name": "Azione",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "press": "Pressione",
+              "page_changed": "Cambio pagina"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "wifi_signal": {
+        "name": "Segnale Wi-Fi"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
+  }
+}
