@@ -18,7 +18,8 @@ SCAN_INTERVAL = timedelta(hours=1)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SmartKnobConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
-    async_add_entities([FirmwareUpdate(entry.runtime_data)], update_before_add=True)
+    if not entry.runtime_data.virtual:
+        async_add_entities([FirmwareUpdate(entry.runtime_data)], update_before_add=True)
 
 
 class FirmwareUpdate(SmartKnobEntity, UpdateEntity):

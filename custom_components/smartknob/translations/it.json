@@ -4,10 +4,9 @@
     "step": {
       "user": {
         "title": "Aggiungi una SmartKnob",
-        "description": "Inserisci l'indirizzo della manopola. Di solito le manopole nella stessa rete vengono trovate da sole.",
-        "data": {
-          "host": "Host o indirizzo IP",
-          "port": "Porta"
+        "menu_options": {
+          "manual": "Manopola vera (inserisci l'indirizzo)",
+          "virtual": "Manopola virtuale, per provare senza hardware"
         }
       },
       "confirm": {
@@ -24,6 +23,21 @@
       "reauth_confirm": {
         "title": "Abbina di nuovo la SmartKnob",
         "description": "La SmartKnob {id} non accetta più Home Assistant (è stata azzerata). Continua per mostrare un nuovo codice sul display."
+      },
+      "manual": {
+        "title": "Aggiungi una SmartKnob",
+        "description": "Inserisci l'indirizzo della manopola. Di solito le manopole nella stessa rete vengono trovate da sole.",
+        "data": {
+          "host": "Host o indirizzo IP",
+          "port": "Porta"
+        }
+      },
+      "virtual": {
+        "title": "SmartKnob virtuale",
+        "description": "Crea una manopola simulata dentro Home Assistant. Compare un pannello nella barra laterale per girarla e premerla. Quando arriva quella vera puoi copiarle le pagine.",
+        "data": {
+          "name": "Nome"
+        }
       }
     },
     "error": {
@@ -47,7 +61,8 @@
           "edit_page": "Modifica una pagina",
           "move_page": "Cambia l'ordine",
           "remove_page": "Rimuovi pagine",
-          "save": "Salva e invia alla manopola"
+          "save": "Salva e invia alla manopola",
+          "copy_pages": "Copia le pagine da un'altra SmartKnob"
         }
       },
       "add_page": {
@@ -84,6 +99,13 @@
         "title": "Rimuovi pagine",
         "data": {
           "page": "Pagine da rimuovere"
+        }
+      },
+      "copy_pages": {
+        "title": "Copia le pagine",
+        "data": {
+          "source": "Da quale SmartKnob",
+          "replace": "Sostituisci le pagine attuali (altrimenti le aggiunge)"
         }
       }
     },

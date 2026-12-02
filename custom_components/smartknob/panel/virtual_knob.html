@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartKnob virtuale</title>
+<style>
+  :root { --bg:#111318; --panel:#1b1e25; --text:#e8eaf0; --muted:#9aa0ad; --accent:#7c5cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:24px 16px; gap:20px; user-select:none; }
+  h1 { font-size:18px; font-weight:600; margin:0; }
+  .hint { color:var(--muted); font-size:13px; text-align:center; max-width:420px; line-height:1.5; margin:0; }
+  .knob { position:relative; width:min(340px, 86vw); aspect-ratio:1; touch-action:none; cursor:grab; }
+  .knob:active { cursor:grabbing; }
+  .ring { position:absolute; inset:0; border-radius:50%; background:#2a2d35;
+          box-shadow: inset 0 0 0 2px #3a3e48, 0 10px 40px #0008; }
+  .led { position:absolute; width:5%; height:5%; border-radius:50%; transform:translate(-50%,-50%); background:#333; transition: background .15s, box-shadow .15s; }
+  canvas { position:absolute; inset:9%; width:82%; height:82%; border-radius:50%; background:#000; }
+  .controls { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  button { background:var(--panel); color:var(--text); border:1px solid #2e323c; border-radius:10px; padding:10px 16px; font-size:15px; cursor:pointer; min-width:48px; }
+  button:hover { border-color:var(--accent); }
+  button:active { transform:scale(.97); }
+  .pages { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; max-width:460px; }
+  .chip { font-size:12px; padding:4px 10px; border-radius:999px; background:var(--panel); color:var(--muted); border:1px solid #2e323c; }
+  .chip.on { color:var(--text); border-color:var(--accent); }
+  .conn { font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+  <h1>SmartKnob virtuale</h1>
+  <p class="hint">Gira con la rotella del mouse, trascinando in cerchio o con le frecce. Clic sul display = pressione breve, tieni premuto 1 secondo = pagina successiva. Le pagine si scelgono in Impostazioni → Dispositivi e servizi → SmartKnob → Configura.</p>
+  <div class="knob" id="knob"><div class="ring" id="ring"></div><canvas id="screen" width="240" height="240"></canvas></div>
+  <div class="controls">
+    <button id="minus" aria-label="Gira a sinistra">&#8722;</button>
+    <button id="press">Premi</button>
+    <button id="plus" aria-label="Gira a destra">+</button>
+    <button id="next">Pagina successiva</button>
+    <button id="sound" aria-pressed="true">Suono: si</button>
+  </div>
+  <div class="pages" id="pages"></div>
+  <div class="conn" id="conn">Connessione...</div>
+<script>
+(() => {
+  const canvas = document.getElementById('screen');
+  const ctx = canvas.getContext('2d');
+  const knob = document.getElementById('knob');
+  const ring = document.getElementById('ring');
+  const W = 240, R = 120;
+  let state = null, ws = null, soundOn = true, audio = null;
+
+  // 8 side LEDs around the knob, like the View
+  const leds = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * 2 * Math.PI - Math.PI / 2, el = document.createElement('div');
+    el.className = 'led'; el.style.left = (50 + 46.5 * Math.cos(a)) + '%'; el.style.top = (50 + 46.5 * Math.sin(a)) + '%';
+    ring.appendChild(el); leds.push(el);
+  }
+
+  function click(strong) {
+    if (navigator.vibrate) navigator.vibrate(strong ? 25 : 8);
+    if (!soundOn) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = strong ? 900 : 1800; o.type = 'square';
+      g.gain.setValueAtTime(strong ? 0.05 : 0.02, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.03);
+      o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.035);
+    } catch (e) { /* audio not available */ }
+  }
+
+  function connect() {
+    const url = new URL('ws', location.href); url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    ws = new WebSocket(url);
+    ws.onopen = () => { document.getElementById('conn').textContent = 'Collegata'; };
+    ws.onmessage = (ev) => {
+      const prev = state; state = JSON.parse(ev.data);
+      if (prev && prev.position !== state.position && prev.page_index === state.page_index) click(state.detent > 1);
+      draw();
+    };
+    ws.onclose = () => { document.getElementById('conn').textContent = 'Disconnessa, riprovo...'; setTimeout(connect, 2000); };
+  }
+  const send = (msg) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); };
+  const rotate = (d) => send({ action: 'rotate', delta: d });
+
+  function fitFont(text, size, weight, maxW) {
+    ctx.font = `${weight} ${size}px system-ui, sans-serif`;
+    if (ctx.measureText(text).width > maxW) ctx.font = `${weight} 24px system-ui, sans-serif`;
+  }
+
+  function draw() {
+    if (!state) return;
+    const s = state, cx = W / 2, cy = W / 2;
+    ctx.clearRect(0, 0, W, W);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, W);
+    const width = s.width * Math.PI / 180, n = s.max - s.min + 1;
+    if (n > 1) {
+      const h = (s.position - s.min) * W / (s.max - s.min);
+      ctx.fillStyle = 'rgb(90,18,151)'; ctx.fillRect(0, W - h, W, h);
+    }
+    let left = Math.PI / 2, right = 0;
+    if (n > 0) { const range = (s.max - s.min) * width; left = Math.PI / 2 + range / 2; right = Math.PI / 2 - range / 2; }
+    const angle = left - (s.position - s.min) * width;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+    if (n > 0) for (const b of [left, right]) {
+      ctx.beginPath(); ctx.moveTo(cx + R * Math.cos(b), cy - R * Math.sin(b)); ctx.lineTo(cx + (R - 10) * Math.cos(b), cy - (R - 10) * Math.sin(b)); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgb(80,100,200)';
+    ctx.beginPath(); ctx.arc(cx + (R - 10) * Math.cos(angle), cy - (R - 10) * Math.sin(angle), 5, 0, 2 * Math.PI); ctx.fill();
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#c0c0c0'; ctx.font = '400 15px system-ui, sans-serif'; ctx.fillText(s.title, cx, cy - 62);
+    ctx.fillStyle = '#fff'; fitFont(s.value, 60, 300, W - 50); ctx.fillText(s.value, cx, cy - 8);
+    ctx.font = '400 15px system-ui, sans-serif'; ctx.fillText(s.subtitle || '', cx, cy + 40);
+    if (s.status) { ctx.fillStyle = '#ffa500'; ctx.fillText(s.status, cx, cy + 68); }
+
+    const set = s.settings || {};
+    canvas.style.filter = `brightness(${Math.max(0.2, (set.display_brightness ?? 255) / 255)})`;
+    const hue = Math.round((s.hue & 255) * 360 / 255), lb = (set.led_brightness ?? 255) / 255;
+    for (const l of leds) {
+      l.style.background = lb > 0.02 ? `hsla(${hue},100%,55%,${0.25 + 0.75 * lb})` : '#333';
+      l.style.boxShadow = lb > 0.02 ? `0 0 ${4 + 12 * lb}px hsla(${hue},100%,55%,${lb})` : 'none';
+    }
+    const pages = document.getElementById('pages'); pages.innerHTML = '';
+    (s.pages || []).forEach((name, i) => {
+      const c = document.createElement('span'); c.className = 'chip' + (i === s.page_index ? ' on' : ''); c.textContent = `${i + 1}. ${name}`; pages.appendChild(c);
+    });
+  }
+
+  // Mouse wheel
+  knob.addEventListener('wheel', (e) => { e.preventDefault(); rotate(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+  // Drag in a circle: one step every "width" degrees, clockwise = up
+  let drag = null, holdTimer = null, longFired = false;
+  const angleAt = (e) => { const r = knob.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+  knob.addEventListener('pointerdown', (e) => {
+    knob.setPointerCapture(e.pointerId);
+    drag = { last: angleAt(e), acc: 0, moved: 0 }; longFired = false;
+    holdTimer = setTimeout(() => { if (drag && drag.moved < 6) { longFired = true; click(true); send({ action: 'next_page' }); } }, 800);
+  });
+  knob.addEventListener('pointermove', (e) => {
+    if (!drag || !state) return;
+    const a = angleAt(e); let d = a - drag.last; if (d > 180) d -= 360; if (d < -180) d += 360;
+    drag.last = a; drag.acc += d; drag.moved += Math.abs(d);
+    const step = Math.max(2, state.width || 10);
+    while (drag.acc >= step) { rotate(1); drag.acc -= step; }
+    while (drag.acc <= -step) { rotate(-1); drag.acc += step; }
+  });
+  const end = () => {
+    clearTimeout(holdTimer);
+    if (drag && drag.moved < 6 && !longFired) { click(true); send({ action: 'press' }); }
+    drag = null;
+  };
+  knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', () => { clearTimeout(holdTimer); drag = null; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') rotate(1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') rotate(-1);
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); send({ action: 'press' }); }
+    else if (e.key === 'n') send({ action: 'next_page' });
+  });
+  document.getElementById('minus').onclick = () => rotate(-1);
+  document.getElementById('plus').onclick = () => rotate(1);
+  document.getElementById('press').onclick = () => send({ action: 'press' });
+  document.getElementById('next').onclick = () => send({ action: 'next_page' });
+  const sb = document.getElementById('sound');
+  sb.onclick = () => { soundOn = !soundOn; sb.textContent = 'Suono: ' + (soundOn ? 'si' : 'no'); sb.setAttribute('aria-pressed', soundOn); };
+  connect();
+})();
+</script>
+</body>
+</html>

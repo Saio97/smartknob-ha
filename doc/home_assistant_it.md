@@ -41,6 +41,20 @@ Premi **Aggiungi**: il display della manopola mostra un codice di 6 cifre, inser
 Se non viene trovata da sola: **Aggiungi integrazione → SmartKnob** e inserisci l'indirizzo IP (lo trovi nel
 monitor seriale o nel router).
 
+## Provare senza la manopola: SmartKnob virtuale
+
+Prima che arrivino i pezzi puoi usare una manopola simulata dentro Home Assistant:
+
+1. **Impostazioni → Dispositivi e servizi → Aggiungi integrazione → SmartKnob → Manopola virtuale**.
+2. Nella barra laterale compare **SmartKnob virtuale**: mostra il display tondo, i LED e le pagine.
+   Gira con la rotella del mouse, trascinando in cerchio, con le frecce o con i pulsanti − e +.
+   Un clic sul display è la pressione breve; tenendo premuto 1 secondo passi alla pagina successiva.
+3. Configura le pagine come per quella vera (sezione 3). La virtuale comanda davvero le tue entità:
+   girandola cambi la luce, il volume e così via.
+
+Quando arriva la manopola vera, aggiungila e in **Configura → Copia le pagine da un'altra SmartKnob**
+scegli quella virtuale. Poi puoi eliminare la virtuale.
+
 ## 3. Pagine
 
 Nella scheda dell'integrazione premi **Configura** (l'ingranaggio). Da lì aggiungi, modifichi, riordini o

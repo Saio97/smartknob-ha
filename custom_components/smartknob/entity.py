@@ -21,10 +21,10 @@ class SmartKnobEntity(Entity):
         self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, knob.knob_id)},
-            name=f"SmartKnob {knob.knob_id}",
+            name=knob.entry.title,
             manufacturer="SmartKnob (DIY, scottbez1)",
-            model="SmartKnob View",
-            sw_version=knob.firmware_version,
+            model="SmartKnob virtuale" if knob.virtual else "SmartKnob View",
+            sw_version=None if knob.virtual else knob.firmware_version,
         )
 
     @property

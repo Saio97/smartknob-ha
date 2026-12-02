@@ -4,10 +4,9 @@
     "step": {
       "user": {
         "title": "Add a SmartKnob",
-        "description": "Enter the address of the knob. Knobs on the same network are usually found automatically.",
-        "data": {
-          "host": "Host or IP address",
-          "port": "Port"
+        "menu_options": {
+          "manual": "Real knob (enter its address)",
+          "virtual": "Virtual knob, to try without hardware"
         }
       },
       "confirm": {
@@ -24,6 +23,21 @@
       "reauth_confirm": {
         "title": "Pair the SmartKnob again",
         "description": "SmartKnob {id} no longer accepts Home Assistant (it was reset). Continue to show a new code on its display."
+      },
+      "manual": {
+        "title": "Add a SmartKnob",
+        "description": "Enter the address of the knob. Knobs on the same network are usually found automatically.",
+        "data": {
+          "host": "Host or IP address",
+          "port": "Port"
+        }
+      },
+      "virtual": {
+        "title": "Virtual SmartKnob",
+        "description": "Creates a simulated knob inside Home Assistant, with a sidebar panel to turn and press it. When the real one arrives you can copy the pages to it.",
+        "data": {
+          "name": "Name"
+        }
       }
     },
     "error": {
@@ -47,7 +61,8 @@
           "edit_page": "Edit a page",
           "move_page": "Change page order",
           "remove_page": "Remove pages",
-          "save": "Save and send to the knob"
+          "save": "Save and send to the knob",
+          "copy_pages": "Copy pages from another SmartKnob"
         }
       },
       "add_page": {
@@ -84,6 +99,13 @@
         "title": "Remove pages",
         "data": {
           "page": "Pages to remove"
+        }
+      },
+      "copy_pages": {
+        "title": "Copy pages",
+        "data": {
+          "source": "From which SmartKnob",
+          "replace": "Replace the current pages (otherwise add them)"
         }
       }
     },

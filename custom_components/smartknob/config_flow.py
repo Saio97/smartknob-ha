@@ -38,6 +38,7 @@ from .const import (
     CONF_KEY,
     CONF_KNOB_ID,
     CONF_PAGES,
+    CONF_VIRTUAL,
     DEFAULT_PORT,
     DOMAIN,
     MAX_PAGES,
@@ -112,6 +113,22 @@ class SmartKnobConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return self.async_show_menu(step_id="user", menu_options=["manual", "virtual"])
+
+    async def async_step_virtual(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """A simulated knob inside Home Assistant, with a sidebar panel."""
+        if user_input is not None:
+            knob_id = "virt" + secrets.token_hex(2)
+            await self.async_set_unique_id(knob_id)
+            name = (user_input.get(CONF_NAME) or "").strip() or "SmartKnob virtuale"
+            return self.async_create_entry(
+                title=name,
+                data={CONF_HOST: "127.0.0.1", CONF_PORT: 0, CONF_KNOB_ID: knob_id, CONF_KEY: secrets.token_hex(16), CONF_VIRTUAL: True},
+                options={CONF_PAGES: []},
+            )
+        return self.async_show_form(step_id="virtual", data_schema=vol.Schema({vol.Optional(CONF_NAME): str}))
+
+    async def async_step_manual(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
             self._host = user_input[CONF_HOST].strip()
@@ -127,7 +144,7 @@ class SmartKnobConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_configured(updates={CONF_HOST: self._host, CONF_PORT: self._port})
                 return await self.async_step_pair()
         return self.async_show_form(
-            step_id="user",
+            step_id="manual",
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_HOST, default=self._host or vol.UNDEFINED): str,
@@ -238,6 +255,8 @@ class SmartKnobOptionsFlow(OptionsFlow):
             menu.append("add_page")
         if self.pages:
             menu += ["edit_page", "move_page", "remove_page"]
+        if self._other_knobs():
+            menu.append("copy_pages")
         menu.append("save")
         return self.async_show_menu(step_id="init", menu_options=menu, description_placeholders={"pages": self._summary()})
 
@@ -327,6 +346,36 @@ class SmartKnobOptionsFlow(OptionsFlow):
             step_id="page_details",
             data_schema=self.add_suggested_values_to_schema(schema, {k: v for k, v in suggested.items() if v is not None}),
             errors=errors,
+        )
+
+    # ---- copy from another knob (e.g. from the virtual one to the real one)
+
+    def _other_knobs(self) -> list[ConfigEntry]:
+        return [
+            e for e in self.hass.config_entries.async_entries(DOMAIN)
+            if e.entry_id != self.config_entry.entry_id and e.options.get(CONF_PAGES)
+        ]
+
+    async def async_step_copy_pages(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        others = self._other_knobs()
+        if user_input is not None:
+            source = next(e for e in others if e.entry_id == user_input["source"])
+            copied = [{**p, "id": secrets.token_hex(4)} for p in source.options[CONF_PAGES]]
+            if user_input.get("replace", True):
+                self._pages = copied[:MAX_PAGES]
+            else:
+                self._pages = (self.pages + copied)[:MAX_PAGES]
+            return await self.async_step_init()
+        return self.async_show_form(
+            step_id="copy_pages",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("source"): SelectSelector(
+                        SelectSelectorConfig(options=[SelectOptionDict(value=e.entry_id, label=e.title) for e in others])
+                    ),
+                    vol.Required("replace", default=True): bool,
+                }
+            ),
         )
 
     # ---- move / remove

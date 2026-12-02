@@ -15,7 +15,9 @@ from custom_components.smartknob.const import DOMAIN
 
 async def test_user_pairing(hass: HomeAssistant, fake_knob) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-    assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manual"})
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "manual"
 
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"host": "127.0.0.1", "port": fake_knob.port})
     assert result["step_id"] == "pair"
@@ -35,6 +37,7 @@ async def test_user_pairing(hass: HomeAssistant, fake_knob) -> None:
 
 async def test_user_cannot_connect(hass: HomeAssistant, socket_enabled) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "manual"})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"host": "127.0.0.1", "port": 1})
     assert result["errors"] == {"base": "cannot_connect"}
 

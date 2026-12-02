@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+from homeassistant.components import frontend
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN
+from .const import CONF_KEY, CONF_KNOB_ID, CONF_VIRTUAL, DOMAIN
 from .firmware import FirmwareView
 from .knob import SmartKnob
+from .virtual import VirtualKnob, VirtualKnobView, register_virtual, unregister_virtual
 
 PLATFORMS = [
     Platform.EVENT,
@@ -28,11 +30,35 @@ type SmartKnobConfigEntry = ConfigEntry[SmartKnob]
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.http.register_view(FirmwareView(hass))
+    hass.http.register_view(VirtualKnobView(hass))
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SmartKnobConfigEntry) -> bool:
-    knob = SmartKnob(hass, entry)
+    virtual: VirtualKnob | None = None
+    if entry.data.get(CONF_VIRTUAL):
+        virtual = VirtualKnob(entry.data[CONF_KNOB_ID], entry.data[CONF_KEY])
+        await virtual.start()
+        register_virtual(hass, virtual)
+        panel = f"smartknob-{entry.data[CONF_KNOB_ID]}"
+        frontend.async_register_built_in_panel(
+            hass,
+            "iframe",
+            sidebar_title=entry.title,
+            sidebar_icon="mdi:knob",
+            frontend_url_path=panel,
+            config={"url": f"/api/smartknob/virtual/{virtual.ui_token}/"},
+            require_admin=True,
+        )
+
+        async def _stop_virtual() -> None:
+            frontend.async_remove_panel(hass, panel)
+            unregister_virtual(hass, virtual)
+            await virtual.stop()
+
+        entry.async_on_unload(_stop_virtual)
+
+    knob = SmartKnob(hass, entry, port=virtual.port if virtual else None)
     entry.runtime_data = knob
     await knob.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

@@ -31,10 +31,11 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 class SmartKnob:
     """One paired knob."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, port: int | None = None) -> None:
         self.hass = hass
         self.entry = entry
         self.knob_id: str = entry.data[CONF_KNOB_ID]
+        self.virtual: bool = bool(entry.data.get("virtual"))
         self.pages: list[dict[str, Any]] = list(entry.options.get(CONF_PAGES, []))
         self.hello: dict[str, Any] = {"fw": entry.data.get("fw")}
         self.connected = False
@@ -50,7 +51,7 @@ class SmartKnob:
         self.client = KnobClient(
             async_get_clientsession(hass),
             entry.data[CONF_HOST],
-            entry.data[CONF_PORT],
+            port or entry.data[CONF_PORT],
             entry.data[CONF_KEY],
             self._on_message,
             self._on_connection_change,
@@ -133,7 +134,7 @@ class SmartKnob:
             self.ota_progress = None
             await self.client.send({"type": "settings", **self.settings})
             await self.async_send_pages()
-            if hello.get("fw") and hello.get("fw") != self.entry.data.get("fw"):
+            if not self.virtual and hello.get("fw") and hello.get("fw") != self.entry.data.get("fw"):
                 self.hass.config_entries.async_update_entry(self.entry, data={**self.entry.data, "fw": hello["fw"]})
         elif self.client.auth_failed:
             # The knob forgot the pairing (10 s long press): ask the user to pair again

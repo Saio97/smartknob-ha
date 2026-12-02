@@ -9,6 +9,7 @@ DOMAIN: Final = "smartknob"
 CONF_KNOB_ID: Final = "knob_id"
 CONF_KEY: Final = "key"
 CONF_PAGES: Final = "pages"
+CONF_VIRTUAL: Final = "virtual"
 
 DEFAULT_PORT: Final = 80
 WS_PATH: Final = "/ws"

@@ -9,6 +9,7 @@ by Scott Bezek: a haptic knob with programmable detents and a round display.
   Discovers knobs over mDNS, pairs with a PIN shown on the display, lets you choose the pages
   (light, switch, volume, thermostat, blinds, fan, number, scenes) from the UI, exposes settings,
   press events and firmware updates.
+  A virtual knob with a sidebar panel lets you set up pages before you have the hardware.
 
 Documentation (Italian): [doc/home_assistant_it.md](doc/home_assistant_it.md).
 Protocol between knob and Home Assistant: [doc/ha_protocol.md](doc/ha_protocol.md).

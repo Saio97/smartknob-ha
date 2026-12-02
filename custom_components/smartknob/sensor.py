@@ -12,7 +12,8 @@ from .entity import SmartKnobEntity
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SmartKnobConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
-    async_add_entities([WifiSignalSensor(entry.runtime_data)])
+    if not entry.runtime_data.virtual:
+        async_add_entities([WifiSignalSensor(entry.runtime_data)])
 
 
 class WifiSignalSensor(SmartKnobEntity, SensorEntity):
